@@ -90,7 +90,7 @@ body:not([data-role=visitor]) footer { max-width:none; width:100%; background:#f
 .museum-logo { width:100px; height:78px; object-fit:contain; flex-shrink:0; }
 body:not([data-role=visitor]) .museum-logo { width:78px; height:61px; }
 #home .welcome {
-  background: rgba(22,24,23,.52) url("images/museum.png") center 47% / cover no-repeat;
+  background: rgba(22,24,23,.52) url("./museum.png") center 47% / cover no-repeat;
   background-blend-mode:multiply;
   padding:30px 34px;
   gap:32px;
