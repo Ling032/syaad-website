@@ -114,7 +114,29 @@ function updateBooking() {
   if(Array.from($('payment-method').options).some(o=>o.value===oldMethod)) $('payment-method').value=oldMethod;
   slotOptions(); calculate();
 }
-function getItems() { return Array.from(document.querySelectorAll('.qty')).map((q,i)=>({category:categories[i][0],price:categories[i][2],quantity:Number(q.value)||0})).filter(i=>i.quantity>0); }
+// Group ticket quantities come from the two headcount fields, not the ticket table.
+function getItems() {
+  const f=$('booking-form');
+  if(f.elements.visitType.value==='Group') {
+    return [[6, f.elements.students.value], [0, f.elements.teachers.value]]
+      .map(([i,n])=>({category:categories[i][0],price:categories[i][2],quantity:Number(n)||0}))
+      .filter(i=>i.quantity>0);
+  }
+  return Array.from(document.querySelectorAll('.qty')).map((q,i)=>({category:categories[i][0],price:categories[i][2],quantity:Number(q.value)||0})).filter(i=>i.quantity>0);
+}
+let groupMode = false;
+function updateGroupTickets() {
+  const f=$('booking-form'), group=f.elements.visitType.value==='Group';
+  $('ticket-heading').textContent=group?'Group ticket summary':'Select tickets';
+  $('group-ticket-note').hidden=!group;
+  document.querySelectorAll('.qty').forEach((input,i)=>{
+    input.closest('tr').hidden=group&&i!==0&&i!==6;
+    input.disabled=group;
+    if(group) input.value=i===6?f.elements.students.value:i===0?f.elements.teachers.value:0;
+    else if(groupMode) input.value=0;
+  });
+  groupMode=group;
+}
 function quote() {
   const f=$('booking-form'), items=getItems(); const quantity=items.reduce((s,i)=>s+i.quantity,0);
   const subtotal=items.reduce((s,i)=>s+i.quantity*i.price,0), promo=f.elements.promo.value.trim().toUpperCase();
@@ -123,13 +145,15 @@ function quote() {
   return {items,quantity,total:Math.round((subtotal+tourFee)*(1-discount)*100)/100,promo,validPromo:!promo||discount>0};
 }
 function calculate() {
-  const f=$('booking-form'), q=quote(), date=f.elements.date.value, slot=f.elements.slot.value;
+  const f=$('booking-form'), date=f.elements.date.value, slot=f.elements.slot.value;
+  updateGroupTickets();
+  const q=quote();
   $('group-fields').hidden=f.elements.visitType.value!=='Group'; f.elements.groupName.required=!$('group-fields').hidden; for(const el of $('group-fields').querySelectorAll('input'))el.disabled=$('group-fields').hidden;
   $('tour-language').hidden=f.elements.tour.value!=='yes';
   $('total').textContent=q.quantity ? money(q.total) : '—';
   $('availability').textContent=slot?`${freeSeats(date,slot)} ${say('places available','tempat tersedia')} · ${q.quantity} ${say('tickets selected','tiket dipilih')}`:say('No available slot.','Tiada slot tersedia.');
   const g=findGuide(date,slot,f.elements.tourLanguage.value);
-  $('tour-availability').textContent=f.elements.tour.value==='yes'?(g?say('Guide available. Demo tour fee: RM 10 per booking.','Pemandu tersedia. Caj demo: RM 10 setiap tempahan.'):say('No guide available for this language and slot.','Tiada pemandu tersedia.')):'';
+  $('tour-availability').textContent=f.elements.tour.value==='yes'?(q.quantity>20?'Guided tours allow up to 20 visitors per booking.':g?say('Guide available. Demo tour fee: RM 10 per booking.','Pemandu tersedia. Caj demo: RM 10 setiap tempahan.'):say('No guide available for this language and slot.','Tiada pemandu tersedia.')):'';
 }
 $('booking-form').addEventListener('input',e=>{if(e.target.id==='visit-date')slotOptions();calculate();});
 $('booking-form').addEventListener('change',calculate);
@@ -167,7 +191,7 @@ $('booking-form').onsubmit=e=>{
   if(!q.validPromo) return bookingError('Invalid promotion code. Use DEMO10.');
   if(q.total<=0) return bookingError('The booking total must be greater than zero.');
   if(closed(f.date,f.slot)||q.quantity>freeSeats(f.date,f.slot)) return bookingError('Not enough available places in this slot.');
-  if(f.visitType==='Group'&&(Number(f.students)||0)+(Number(f.teachers)||0)>q.quantity) return bookingError('Student and teacher counts cannot exceed the number of tickets.');
+  if(f.visitType==='Group'&&[f.students,f.teachers].some(n=>!Number.isInteger(Number(n))||Number(n)<0||Number(n)>200)) return bookingError('Enter valid student and teacher counts.');
   const guide=f.tour==='yes'?findGuide(f.date,f.slot,f.tourLanguage):null;
   if(f.tour==='yes'&&(!guide||q.quantity>20)) return bookingError('No suitable guide, or group exceeds the demo tour limit of 20.');
   const channel=role==='staff'?f.channel:'Online';
