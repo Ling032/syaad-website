@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Muzium Negara Ticketing System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-role="visitor">
+<header>
+  <div class="header-inner">
+    <div class="brand"><img class="museum-logo" src="images/logo.png" alt="Muzium Negara logo" onerror="this.hidden=true;document.getElementById('logo-fallback').hidden=false"><span id="logo-fallback" class="brand-mark" hidden aria-label="Museum name monogram (offline fallback)">M<span>N</span></span><div><strong>Muzium Negara</strong><small>National Museum of Malaysia</small></div></div>
+    <div class="header-actions"><select id="role" aria-label="User role"><option value="visitor">Visitor</option><option value="staff">Counter / Entrance Staff</option><option value="guide">Tour Guide</option><option value="manager">Museum Manager</option></select></div>
+  </div>
+</header>
+<nav id="nav" aria-label="Main navigation"></nav>
+<main>
+  <div id="message" role="status" hidden></div>
+  <section id="staff-login" class="page" hidden><h1>Staff sign in</h1><form id="staff-login-form" class="panel"><p>Coursework demonstration only. Use the displayed sample credentials.</p><label>Staff ID</label><input name="id" required><label>Demo password</label><input name="password" type="password" required><p id="staff-credentials" class="muted"></p><button>Sign in</button><div id="staff-login-error" class="result error" hidden></div></form></section><section id="home" class="page">
+    <div class="welcome"><div class="welcome-copy">
+      <p class="eyebrow" data-ms="Kuala Lumpur, Malaysia">Kuala Lumpur, Malaysia</p>
+      <h1 data-ms="Rancang lawatan anda ke Muzium Negara">A visit to our national museum</h1>
+      <p data-ms="Terokai sejarah dan warisan Malaysia. Tempah tiket lawatan individu, keluarga atau kumpulan sebelum anda tiba.">Explore Malaysia's history and heritage. Book your individual, family or group visit before you arrive.</p>
+      <button type="button" onclick="showPage('booking')" data-ms="Tempah tiket">Book tickets</button></div>
+      
+    </div>
+    <div class="columns home-info">
+      <article class="panel"><h2 data-ms="Maklumat lawatan">Visit information</h2><p><strong data-ms="Lokasi">Location:</strong> Jalan Damansara, Kuala Lumpur</p><p><strong data-ms="Waktu lawatan (demo)">Visiting hours (demo):</strong> 10:00 AM – 4:00 PM</p><p data-ms="Pilih tarikh dan slot masa semasa membuat tempahan.">Choose a date and time slot when booking.</p><h3 data-ms="Galeri">Galleries</h3><p data-ms="Sejarah awal, kerajaan Melayu, zaman kolonial dan Malaysia moden.">Early history, Malay kingdoms, colonial history and modern Malaysia.</p></article>
+      <article class="panel"><h2 data-ms="Kategori tiket">Ticket categories</h2><div id="prices"></div><p class="muted">Sample prices for this prototype only. <a href="https://www.muziumnegara.gov.my/" target="_blank" rel="noopener">Official museum information</a></p></article>
+    </div>
+    <article class="panel"><h2 data-ms="Notis penutupan">Closure notices</h2><div id="public-closures"></div></article>
+  </section>
+  <section id="account" class="page" hidden>
+    <h1 data-ms="Akaun pelawat">Visitor account</h1><div id="account-summary" class="panel"></div>
+    <div class="columns"><form id="register-form" class="panel"><h2 data-ms="Daftar">Register</h2><label data-ms="Nama">Name</label><input name="name" required><label>Email</label><input name="email" type="email" required><label data-ms="Telefon">Phone</label><input name="phone" type="tel" required><label data-ms="No. MyKad / Pasport (contoh sahaja)">MyKad / Passport (sample only)</label><input name="idNumber" placeholder="DEMO123" required><label data-ms="Kata laluan demo">Demo password</label><input name="password" type="password" minlength="4" required><button data-ms="Daftar">Register</button></form>
+    <form id="login-form" class="panel"><h2 data-ms="Log masuk">Sign in</h2><label>Email</label><input name="email" type="email" required><label data-ms="Kata laluan demo">Demo password</label><input name="password" type="password" required><button data-ms="Log masuk">Sign in</button><p class="muted" data-ms="Akaun demo sahaja. Gunakan butiran rekaan dan kata laluan demo.">Demo account only. Use invented details and a demo password; no real identity or card details.</p><button type="button" class="secondary" onclick="showPage('booking')" data-ms="Teruskan sebagai tetamu">Continue as guest</button></form></div>
+  </section>
+  <section id="booking" class="page" hidden>
+    <h1 id="booking-heading">Book tickets</h1><p id="booking-intro" class="muted"></p>
+    <form id="booking-form" class="panel">
+      <h2 data-ms="Butiran pelawat">Visitor details</h2>
+      <div id="channel-row" hidden><label>Booking channel</label><select name="channel"><option>Walk-in</option><option>Telephone</option></select></div>
+      <div class="form-grid"><div><label data-ms="Nama penuh">Full name</label><input name="name" required></div><div><label>Email</label><input name="email" type="email" required></div><div><label data-ms="Nombor telefon">Phone number</label><input name="phone" type="tel" required></div><div><label data-ms="Jenis lawatan">Visit type</label><select name="visitType" id="visit-type"><option value="Individual">Individual / Family</option><option value="Group">School / Tour group</option></select></div></div>
+      <div id="group-fields" class="form-grid" hidden><div><label data-ms="Nama sekolah / syarikat">School / company name</label><input name="groupName"></div><div><label data-ms="Bilangan pelajar">Number of students</label><input name="students" type="number" min="0" max="200" step="1" value="0"></div><div><label data-ms="Bilangan guru">Number of teachers</label><input name="teachers" type="number" min="0" max="200" step="1" value="0"></div></div>
+      <h2 data-ms="Tarikh dan masa">Visit date and time</h2><div class="form-grid"><div><label data-ms="Tarikh lawatan">Visit date</label><input type="date" name="date" id="visit-date" required></div><div><label data-ms="Slot masa">Time slot</label><select name="slot" id="visit-slot" required></select></div></div><p id="availability" class="muted"></p>
+      <h2 id="ticket-heading" data-ms="Pilih tiket">Select tickets</h2><p id="group-ticket-note" class="muted" hidden>Ticket quantities are calculated from the number of students and teachers. Students use the school group rate; teachers use the Malaysian adult rate.</p><div class="table-wrap"><table><thead><tr><th data-ms="Kategori">Category</th><th data-ms="Harga (RM)">Price (RM)</th><th data-ms="Kuantiti">Quantity</th></tr></thead><tbody id="ticket-choices"></tbody></table></div>
+      <div class="form-grid"><div><label data-ms="Kod promosi">Promotion code</label><input name="promo" placeholder="DEMO10"></div><div><label data-ms="Lawatan berpandu">Guided tour</label><select name="tour" id="tour-option"><option value="no">No</option><option value="yes">Yes</option></select></div><div id="tour-language" hidden><label data-ms="Bahasa pilihan">Preferred language</label><select name="tourLanguage"><option>English</option><option>Bahasa Melayu</option><option>Tamil</option><option>Mandarin</option></select></div></div>
+      <p id="tour-availability" class="muted"></p>
+      <div class="total"><span data-ms="Jumlah bayaran">Total payable</span><strong id="total">—</strong></div>
+      <div class="form-grid"><div><label data-ms="Kaedah bayaran">Payment method</label><select name="method" id="payment-method"></select></div></div>
+      <p class="muted" data-ms="Bayaran simulasi. Tiada transaksi sebenar.">Simulated payment. No real money is collected.</p><button type="submit" id="book-submit" data-ms="Sahkan tempahan">Confirm booking</button><div id="booking-error" class="result error" role="alert" hidden></div>
+    </form>
+  </section>
+  <section id="bookings" class="page" hidden>
+    <h1 id="bookings-heading">My bookings</h1>
+    <form id="lookup-form" class="panel lookup"><div><label data-ms="Rujukan tempahan">Booking reference</label><input name="ref" placeholder="B1001" required></div><div><label>Email</label><input name="email" type="email" required></div><button data-ms="Cari">Find booking</button></form>
+    <div id="booking-list"></div><form id="refund-form" class="panel" hidden><h2 data-ms="Mohon bayaran balik">Request refund</h2><p id="refund-summary"></p><input type="hidden" name="id"><label data-ms="Sebab bayaran balik">Refund reason</label><textarea name="reason" rows="3" required placeholder="Enter a reason"></textarea><button type="submit">Submit refund request</button> <button type="button" class="secondary" onclick="document.getElementById('refund-form').hidden=true">Cancel</button><div id="refund-error" class="result error" hidden></div></form>
+    <form id="reschedule-form" class="panel" hidden><h2 data-ms="Tukar tarikh lawatan">Reschedule visit</h2><input type="hidden" name="id"><div class="form-grid"><div><label data-ms="Tarikh baharu">New date</label><input name="date" type="date" required></div><div><label data-ms="Masa baharu">New time slot</label><select name="slot"><option>10:00</option><option>12:00</option><option>14:00</option></select></div><div id="reschedule-tour" hidden><label>Alternative guided tour language</label><select name="language"><option>English</option><option>Bahasa Melayu</option><option>Tamil</option><option>Mandarin</option></select></div></div><button data-ms="Simpan perubahan">Save changes</button> <button type="button" class="secondary" onclick="document.getElementById('reschedule-form').hidden=true" data-ms="Batal">Cancel</button></form>
+  </section>
+  <section id="checkin" class="page" hidden>
+    <h1>Entry check-in</h1><div class="columns"><form id="scan-form" class="panel"><h2>QR ticket validation</h2><label>QR code / Ticket reference</label><input name="code" placeholder="Enter ticket reference" required><p class="muted">Enter the code shown on an e-ticket to simulate a QR scan.</p><label>Current time slot (simulation)</label><select id="scan-slot"><option>10:00</option><option>12:00</option><option>14:00</option></select><button>Validate ticket</button><div id="scan-result" class="result" hidden></div></form><article class="panel"><h2>Today's attendance</h2><p class="large-number" id="attendance-count">0</p><p>Successful check-ins today (not current occupancy).</p><h3>Expected group arrivals</h3><div id="arrivals"></div></article></div>
+  </section>
+  <section id="staff-closure" class="page" hidden><h1>Gallery closure</h1><form id="staff-closure-form" class="panel"><h2>Record a closure</h2><label>Affected gallery / facility</label><input name="area" required placeholder="Gallery B"><label>Visit date</label><input name="date" type="date" required><label>Affected time slot</label><select name="slot"><option value="All">All slots</option><option>10:00</option><option>12:00</option><option>14:00</option></select><label>Reason</label><input name="reason" required><button>Save closure</button></form><article class="panel"><h2>Recorded closures</h2><div id="staff-closures"></div></article></section><section id="guide" class="page" hidden>
+    <h1>Tour guide portal</h1><article class="panel"><label>Guide</label><select id="guide-select"></select><h2>Assigned tours</h2><div id="guide-schedule"></div></article>
+    <div class="columns"><form id="guide-form" class="panel"><h2>Language and availability</h2><label>Languages (select Yes or No for each)</label><div id="guide-languages"></div><button>Save languages</button></form><form id="unavailable-form" class="panel"><h2>Mark time unavailable</h2><label>Date</label><input name="date" type="date" required><label>Time slot</label><select name="slot"><option>10:00</option><option>12:00</option><option>14:00</option></select><button>Block time slot</button><div id="blocked-times"></div></form></div>
+  </section>
+  <section id="manager" class="page" hidden>
+    <h1>Museum manager portal</h1><div class="stats" id="manager-stats"></div>
+    <div class="columns"><form id="capacity-form" class="panel"><h2>Capacity settings</h2><label>Visit date</label><input name="date" type="date" required><label>Time slot / day</label><select name="slot"><option value="All day">All day</option><option>10:00</option><option>12:00</option><option>14:00</option></select><label>Maximum visitors</label><input name="capacity" type="number" min="0" max="200" value="30" required><button>Update capacity</button></form><form id="closure-form" class="panel"><h2>Record a closure</h2><label>Affected gallery / facility</label><input name="area" required placeholder="Gallery B"><label>Visit date</label><input name="date" type="date" required><label>Affected time slot</label><select name="slot"><option value="All">All slots</option><option>10:00</option><option>12:00</option><option>14:00</option></select><label>Reason</label><input name="reason" required><button>Save closure</button></form></div>
+    <article class="panel"><h2>Active closures</h2><div id="manager-closures"></div></article><article class="panel"><h2>Refund requests</h2><div id="refunds"></div></article><article class="panel"><div class="section-heading"><h2>Sales & attendance report</h2><button class="secondary" onclick="exportReport()">Download CSV</button></div><label>Report period</label><select id="report-period"><option value="all">All records</option><option value="day">Today</option><option value="week">Last 7 days</option><option value="month">This month</option></select><div id="report"></div></article><article class="panel"><h2>Recent activity (audit log)</h2><div id="audit"></div></article>
+  </section>
+</main>
+
+<script src="qrcode.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
